@@ -1,2 +1,29 @@
-﻿node_modules
-\n.env\n.DS_Store
+# Environment variables - NEVER commit these
+.env
+.env.local
+.env.*.local
+encrypted_env_file
+
+# Logs
+*.log
+server-err.log
+server-out.log
+usage.log.jsonl
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backups and misc
+misc/
+backup*/
