@@ -1,0 +1,75 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Lint check (if applicable)
+      run: npm run lint || true
+    
+    - name: Run tests (if applicable)
+      run: npm test || true
+      
+    - name: Build check
+      run: npm run build || echo "No build script configured"
+
+  # Optional: Deploy step if you have deployment configured
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Deploy Application
+      env:
+        # Reference GitHub Secrets for deployment
+        AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+        AZURE_OPENAI_DEPLOYMENT_NAME: ${{ secrets.AZURE_OPENAI_DEPLOYMENT_NAME }}
+        AZURE_OPENAI_API_VERSION: ${{ secrets.AZURE_OPENAI_API_VERSION }}
+        AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+        PORT: ${{ secrets.PORT }}
+        MONGO_URI: ${{ secrets.MONGO_URI }}
+        AZURE_COGNITIVE_KEY: ${{ secrets.AZURE_COGNITIVE_KEY }}
+        AZURE_COGNITIVE_ENDPOINT: ${{ secrets.AZURE_COGNITIVE_ENDPOINT }}
+        AZURE_TEXT_ANALYTICS_KEY: ${{ secrets.AZURE_TEXT_ANALYTICS_KEY }}
+        AZURE_TEXT_ANALYTICS_ENDPOINT: ${{ secrets.AZURE_TEXT_ANALYTICS_ENDPOINT }}
+        OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+        QNA_DEBUG: ${{ secrets.QNA_DEBUG }}
+      run: |
+        echo "Environment variables loaded from GitHub Secrets"
+        echo "Ready for deployment"
+        # Add your actual deployment command here
+        # Examples:
+        # npm start
+        # docker build and push
+        # deploy to Azure App Service

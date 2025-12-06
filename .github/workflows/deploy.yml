@@ -1,0 +1,46 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+    
+    - name: Install dependencies
+      run: npm install
+    
+    - name: Run tests (if any)
+      run: npm test || true
+      
+    - name: Deploy to Azure App Service
+      env:
+        # Reference your GitHub Secrets here
+        AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+        AZURE_OPENAI_DEPLOYMENT_NAME: ${{ secrets.AZURE_OPENAI_DEPLOYMENT_NAME }}
+        AZURE_OPENAI_API_VERSION: ${{ secrets.AZURE_OPENAI_API_VERSION }}
+        AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+        PORT: ${{ secrets.PORT }}
+        MONGO_URI: ${{ secrets.MONGO_URI }}
+        AZURE_COGNITIVE_KEY: ${{ secrets.AZURE_COGNITIVE_KEY }}
+        AZURE_COGNITIVE_ENDPOINT: ${{ secrets.AZURE_COGNITIVE_ENDPOINT }}
+        AZURE_TEXT_ANALYTICS_KEY: ${{ secrets.AZURE_TEXT_ANALYTICS_KEY }}
+        AZURE_TEXT_ANALYTICS_ENDPOINT: ${{ secrets.AZURE_TEXT_ANALYTICS_ENDPOINT }}
+        OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+        QNA_DEBUG: ${{ secrets.QNA_DEBUG }}
+      run: |
+        echo "Deployment starting with environment variables configured"
+        # Add your deployment commands here
+        # Example: npm start or deployment to Azure App Service
